@@ -42,6 +42,39 @@ for r,row in enumerate(forest):
 ### PART 1 ###
 print(square_count)
 
+# In order to look for squares at other rotations, the search at each point needs to be a bit more exhaustive
+# The search now needs to pair each square up and test more than just those on the same row
 
-# The same kind of algorithm can be used to look for rotated squares too.
-# Instead of 
+def check_square_diagonal(p1,p2,forest,forest_rows):
+    row_diff = p2[0]-p1[0]
+    col_diff = p2[1]-p1[1]
+
+    new_point1 = [p1[0]+col_diff,p1[1]-row_diff]
+    new_point2 = [p2[0]+col_diff,p2[1]-row_diff]
+
+    if new_point1[1]<0 or new_point2[0]>=forest_rows:
+        return 0
+
+    return 1 if forest[new_point1[0]][new_point1[1]]=='#' and forest[new_point2[0]][new_point2[1]]=='#' else 0
+
+
+# For all trees in the array, except for the lowest two rows...
+square_count_diagonal = 0
+for r,row in enumerate(forest[:-2]):
+    for c,tree in enumerate(row):
+        if tree!='#':
+            continue
+
+        # Searching subarray directly to the right and down from the current tree
+        for rs,srow in enumerate(forest[r+1:], start=r+1):
+            for cs, stree in enumerate(srow[c+1:], start=c+1):
+                if stree!='#' or r>=forest_rows-2:
+                    continue
+                square_count_diagonal += check_square_diagonal([r,c],[rs,cs],forest,forest_rows)
+
+### PART 2 ###
+print(square_count_diagonal)
+print(square_count_diagonal+square_count)
+
+
+
