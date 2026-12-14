@@ -45,18 +45,25 @@ print(distance_moved)
 # gap between each block is maximised. This problem is analagous to asking the optimal arrangement of any set of single
 # coloured blocks, and therefore that this additional factor is equivalent to the distance travelled in that case.
 # 
-# Besides moving to the next identical block, the next best option is to move to the block equivalent to the one occuring
-# directly before it, then the one two blocks before etc. This points to the problem being answerable by arranging the existing
-# blocks in the order they occur, then moving backwards through the list, appending effective distances to the running total,
-# which is analagous to the distance added when moving to that prior block.
-# 
-# Given this is a circular series, the smallest value of all possible moves must be eliminated.
+# The starting block is always r, so whatever arrangement of r, followed by the remaining colours maximises total travel
+# distance is the solution.
+#
+# Starting with that first position, r, the farthest possible distance is to the next r, followed by v,b,... working back
+# through the colours. Similarly, that goes for any colour - itself, followed by a path backwards through the colour order.
+# It therefore follows that a solution that maximises total distance between blocks is one that optimises this condition
+# across all blocks individually. This can be done by ordering the blocks in reverse, order and summing the distances
+# between the (i+1)'th to the i'th block - the only exception here should be the r block that should always be placed
+# next to the starting position.
 #
 # (appreciate that for my specific input this can be made a lot simpler, but wanted to make this more hollistic of a solution)
 
+# Total distances within each block
 intra_block_total = 6*sum(i-1 for i in colour_count_dict.values())
 
-all_blocks = sorted([colour_dict[i] for i in colour_count_dict.keys()])
-inter_block_total = sum(sorted(get_distance_moved(j,all_blocks[-1] if i==0 else all_blocks[i-1]) for i,j in enumerate(all_blocks))[1:])
+# Total max distance between blocks
+# 1. Ordering all blocks in reverse order, with 1 at the start and the starting position appended
+all_blocks = [1]+sorted([colour_dict[i] for i in colour_count_dict.keys()],key= lambda a:7 if a==1 else a,reverse=True)
+# 2. Adding together the distances between blocks
+inter_block_total = sum(get_distance_moved(all_blocks[i],all_blocks[i+1]) for i in range(len(all_blocks)-1))
 
-print(inter_block_total+intra_block_total+max(all_blocks)-1)
+print(inter_block_total+intra_block_total)
