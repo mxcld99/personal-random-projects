@@ -66,3 +66,32 @@ for button_presses in range(1,4,1):
 
 ### PART 1 ###
 print(sum(reachable_nums))
+
+# Creating recursive function to search for all reachable 4 digit numbers
+
+all_reachable_numbers = set([0])
+
+# # Depth first search - reaches max recursion depth too quick
+# def get_sum_of_all_reachable_numbers(running_total):
+#     for operation in operating_functions:
+#         next_num = operation(running_total)
+#         if next_num not in all_reachable_numbers:
+#             all_reachable_numbers.add(next_num)
+#             get_sum_of_all_reachable_numbers(next_num)
+# print(sum(get_sum_of_all_reachable_numbers(0)))
+
+# Depth first search instead
+newly_added = set([0])
+while len(newly_added)>0:
+    newly_added_cache = tuple(newly_added)
+    newly_added = set()
+    for n in newly_added_cache:
+        for operator in operating_functions:
+            next_num = operator(n)
+            next_num = n if next_num > 9999 else next_num
+            if next_num not in all_reachable_numbers:
+                all_reachable_numbers.add(next_num)
+                newly_added.add(next_num)
+
+### PART 2 ###
+print(sum(all_reachable_numbers))
